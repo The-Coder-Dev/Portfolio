@@ -1,4 +1,3 @@
-import React from "react";
 import Hero from "@/components/Hero";
 import ProjectSection from "@/components/Projects";
 import LearningSection from "@/components/learning-section";

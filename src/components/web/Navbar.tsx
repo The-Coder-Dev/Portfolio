@@ -1,7 +1,6 @@
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Button } from "../ui/button";
-import InteractiveBlobatar from "./InteractiveBlobatar";
 import MobileNav from "./MobileNav";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -14,17 +13,17 @@ const links = [
 
 const Navbar = () => {
     return (
-        <header className="w-full px-4 sm:px-6 py-4 absolute top-0 z-99">
-            <nav style={{viewTransitionName: "navbar"}} className="w-full max-w-350 mx-auto bg-white/95 dark:bg-neutral-900/90 backdrop-blur-md rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 shadow-sm transition-all duration-300 overflow-hidden">
+        <header className="absolute top-0 z-50 w-full px-4 py-8 sm:px-6">
+            <nav className="mx-auto w-full max-w-350 overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/95 shadow-sm backdrop-blur-md dark:border-neutral-800/80 dark:bg-neutral-900/90">
                 <MobileNav links={links}>
                     {/* Brand / Logo */}
-                    <Link href="/">
-                        <div className="flex items-center gap-3">
-                            <InteractiveBlobatar name="devs" size={38} />
-                            <span className="font-sans font-bold tracking-tight text-neutral-900 dark:text-neutral-100 text-lg">
+                    <Link href="/" aria-label="Dev Sharma home">
+                        <span className="flex items-center gap-3">
+                            
+                            <span className="font-sans text-lg font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
                                 Dev Sharma
                             </span>
-                        </div>
+                        </span>
                     </Link>
 
                     {/* Desktop Navigation Links & CTA */}
@@ -43,9 +42,9 @@ const Navbar = () => {
                         </div>
 
                         <div className="flex gap-2">
-                            <Button className="cursor-pointer rounded-xl">
-                            <MessageCircle /> Ask me Anything
-                        </Button>
+                            <Button  className="cursor-pointer rounded-xl">
+                                <MessageCircle /> Ask me Anything
+                            </Button>
 
                         <ThemeToggle />
                         </div>

@@ -7,9 +7,12 @@ export default function LenisProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const lenis = new Lenis({
       autoRaf: true,
-      lerp: 0.05,
-      duration: 1.2,
-      touchMultiplier: 2,
+      lerp: 0.15,
+      smoothWheel: true,
+      syncTouch: false,
+      anchors: true,
+      stopInertiaOnNavigate: true,
+      respectReducedMotion: true,
     });
 
     return () => {

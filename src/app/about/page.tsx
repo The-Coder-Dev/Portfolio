@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { motion, Variants } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ArrowUpRight, Code2, Layers, Cpu, Zap } from "lucide-react";
@@ -132,16 +132,16 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="w-full min-h-screen pt-28 pb-20 overflow-x-hidden bg-background">
+    <main className="w-full min-h-screen pt-28 pb-20 overflow-x-hidden bg-background hero-grid">
       {/* ---------------- SECTION 1: HERO HEADER ---------------- */}
       <section className="w-full max-w-350 mx-auto px-6 md:px-10 pt-8 pb-16">
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 ">
           {/* Section Tag */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex items-center gap-2 text-xs md:text-sm font-semibold uppercase tracking-widest font-[manrope]"
+            className="flex items-center gap-2 text-xs md:text-sm font-semibold uppercase tracking-widest "
           >
             <span className="text-primary">[</span>
             <span className="text-muted-foreground">01 ABOUT</span>
@@ -150,7 +150,7 @@ export default function AboutPage() {
 
           {/* Motion Stagger Typography Headline */}
           <motion.h1
-            className="text-5xl sm:text-7xl md:text-8xl font-bold font-[manrope] leading-[1.08] tracking-tight max-w-5xl flex flex-wrap gap-x-[0.25em] gap-y-1"
+            className="text-5xl sm:text-7xl md:text-8xl font-bold  leading-[1.08] tracking-tight max-w-5xl flex flex-wrap gap-x-[0.25em] gap-y-1"
             variants={containerVariants}
             initial="hidden"
             animate="visible"
@@ -162,7 +162,7 @@ export default function AboutPage() {
                 </motion.span>
               </span>
             ))}
-            <div className="w-full h-0" /> {/* Line Break */}
+            <span aria-hidden="true" className="basis-full h-0" />
             {line2Words.map((word, index) => (
               <span key={`l2-${index}`} className="inline-block overflow-hidden py-1">
                 <motion.span variants={wordVariants} className="inline-block text-primary">
@@ -180,22 +180,18 @@ export default function AboutPage() {
             transition={{ delay: 0.4 }}
             className="mt-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 max-w-4xl"
           >
-            <p className="text-base md:text-xl text-neutral-600 dark:text-neutral-300 font-[manrope] leading-relaxed max-w-2xl">
-              I’m Dev Sharma — a software developer who treats code like products, not projects.
+            <p className="text-base md:text-xl text-neutral-600 dark:text-neutral-300  leading-relaxed max-w-2xl">
+              I’m Devraj Sharma, a software developer who treats code like products, not projects.
               I design, build, and ship software end-to-end with focus on frontend finish,
               backend performance, and clean architecture.
             </p>
 
             <div className="flex items-center gap-4 shrink-0">
-              <Button variant="default" size="lg" className="rounded-xl cursor-pointer">
-                <Link href="/projects" className="flex">
-                  See Projects <ArrowRight className="w-4 h-4 ml-1" />
-                </Link>
+              <Button variant="default" size="lg" className="rounded-xl cursor-pointer" render={<Link href="/projects" />}>
+                See projects <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
-              <Button variant="outline" size="lg" className="rounded-x cursor-pointer">
-                <Link href="/contact" className="flex">
-                  Contact <ArrowUpRight className="w-4 h-4 ml-1" />
-                </Link>
+              <Button variant="outline" size="lg" className="rounded-xl cursor-pointer" render={<Link href="/contact" />}>
+                Contact <ArrowUpRight className="w-4 h-4 ml-1" />
               </Button>
             </div>
           </motion.div>
@@ -204,7 +200,7 @@ export default function AboutPage() {
 
       {/* ---------------- TECH MARQUEE RIBBON ---------------- */}
       <div className="w-full border-y border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 py-4 overflow-hidden my-8">
-        <div className="flex whitespace-nowrap animate-marquee gap-8 text-xs md:text-sm font-semibold font-[manrope] tracking-widest text-neutral-500 dark:text-neutral-400">
+        <div className="flex whitespace-nowrap animate-marquee gap-8 text-xs md:text-sm font-semibold  tracking-widest text-neutral-500 dark:text-neutral-400">
           {[...techStackRibbon, ...techStackRibbon].map((item, idx) => (
             <div key={idx} className="flex items-center gap-8">
               <span>{item}</span>
@@ -217,7 +213,7 @@ export default function AboutPage() {
       {/* ---------------- SECTION 2: FOCUS & CAPABILITIES ---------------- */}
       <section className="w-full max-w-350 mx-auto px-6 md:px-10 py-16">
         <div className="flex items-center gap-4 mb-10">
-          <p className="text-xs md:text-sm font-semibold uppercase tracking-widest font-[manrope]">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-widest ">
             <span className="text-primary">[</span> FOCUS <span className="text-primary">]</span>
           </p>
           <div className="h-px w-full bg-neutral-200 dark:bg-neutral-800" />
@@ -233,14 +229,14 @@ export default function AboutPage() {
               transition={{ duration: 0.5, delay: idx * 0.1 }}
               className="group p-6 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-card hover:border-primary/50 transition-all duration-300 flex flex-col justify-between gap-6"
             >
-              <span className="text-xs font-semibold text-muted-foreground tracking-wider font-[manrope]">
+              <span className="text-xs font-semibold text-muted-foreground tracking-wider ">
                 {card.step}
               </span>
               <div className="flex flex-col gap-2">
-                <h3 className="text-lg font-bold font-[manrope] group-hover:text-primary transition-colors">
+                <h3 className="text-lg font-bold  group-hover:text-primary transition-colors">
                   {card.title}
                 </h3>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-[manrope]">
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed ">
                   {card.description}
                 </p>
               </div>
@@ -252,7 +248,7 @@ export default function AboutPage() {
       {/* ---------------- SECTION 3: JOURNEY TIMELINE ("How I got here.") ---------------- */}
       <section className="w-full max-w-350 mx-auto px-6 md:px-10 py-16">
         <div className="flex items-center gap-4 mb-12">
-          <p className="text-xs md:text-sm font-semibold uppercase tracking-widest font-[manrope]">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-widest ">
             <span className="text-primary">[</span> THE SHORT STORY <span className="text-primary">]</span>
           </p>
           <div className="h-px w-full bg-neutral-200 dark:bg-neutral-800" />
@@ -261,7 +257,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Sticky Left Title */}
           <div className="lg:col-span-4">
-            <h2 className="text-4xl md:text-5xl font-bold font-[manrope] tracking-tight sticky top-28">
+            <h2 className="text-4xl md:text-5xl font-bold  tracking-tight sticky top-28">
               How I got here.
             </h2>
           </div>
@@ -278,14 +274,14 @@ export default function AboutPage() {
                 className="p-6 md:p-8 rounded-2xl border border-neutral-200/80 dark:border-neutral-800 bg-card/60 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-primary/40 transition-all"
               >
                 <div className="flex items-start sm:items-center gap-6">
-                  <span className="text-xl font-bold font-[manrope] text-primary shrink-0">
+                  <span className="text-xl font-bold  text-primary shrink-0">
                     {step.num}
                   </span>
                   <div>
-                    <h3 className="text-lg md:text-xl font-bold font-[manrope] text-foreground">
+                    <h3 className="text-lg md:text-xl font-bold  text-foreground">
                       {step.title}
                     </h3>
-                    <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 mt-1 font-[manrope] leading-relaxed">
+                    <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 mt-1  leading-relaxed">
                       {step.text}
                     </p>
                   </div>
@@ -299,7 +295,7 @@ export default function AboutPage() {
       {/* ---------------- SECTION 4: WORK PRINCIPLES ---------------- */}
       <section className="w-full max-w-350 mx-auto px-6 md:px-10 py-16">
         <div className="flex items-center gap-4 mb-12">
-          <p className="text-xs md:text-sm font-semibold uppercase tracking-widest font-[manrope]">
+          <p className="text-xs md:text-sm font-semibold uppercase tracking-widest ">
             <span className="text-primary">[</span> HOW I WORK <span className="text-primary">]</span>
           </p>
           <div className="h-px w-full bg-neutral-200 dark:bg-neutral-800" />
@@ -321,8 +317,8 @@ export default function AboutPage() {
                   <Icon className="w-6 h-6" />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-xl font-bold font-[manrope]">{item.title}</h3>
-                  <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed font-[manrope]">
+                  <h3 className="text-xl font-bold ">{item.title}</h3>
+                  <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed ">
                     {item.text}
                   </p>
                 </div>
@@ -342,7 +338,7 @@ export default function AboutPage() {
           className="w-full bg-neutral-950 dark:bg-neutral-900 text-white rounded-3xl p-8 md:p-14 border border-neutral-800 shadow-2xl"
         >
           <div className="flex items-center gap-4 mb-8">
-            <p className="text-xs md:text-sm font-semibold uppercase tracking-widest font-[manrope]">
+            <p className="text-xs md:text-sm font-semibold uppercase tracking-widest ">
               <span className="text-primary">[</span> BEYOND CODE <span className="text-primary">]</span>
             </p>
             <div className="h-px w-full bg-white/10" />
@@ -350,27 +346,27 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5">
-              <h2 className="text-4xl md:text-6xl font-bold font-[manrope] tracking-tight leading-tight">
+              <h2 className="text-4xl md:text-6xl font-bold  tracking-tight leading-tight">
                 Not just a terminal.
               </h2>
             </div>
 
             <div className="lg:col-span-7 flex flex-col divide-y divide-white/10">
               <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="text-primary font-bold font-[manrope] text-lg sm:w-1/3">Reading</span>
-                <span className="text-sm md:text-base text-neutral-300 font-[manrope] sm:w-2/3">
+                <span className="text-primary font-bold  text-lg sm:w-1/3">Reading</span>
+                <span className="text-sm md:text-base text-neutral-300  sm:w-2/3">
                   Product design systems, technical architecture, and developer workflow essays.
                 </span>
               </div>
               <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="text-primary font-bold font-[manrope] text-lg sm:w-1/3">Gaming & Music</span>
-                <span className="text-sm md:text-base text-neutral-300 font-[manrope] sm:w-2/3">
+                <span className="text-primary font-bold  text-lg sm:w-1/3">Gaming & Music</span>
+                <span className="text-sm md:text-base text-neutral-300  sm:w-2/3">
                   Atmospheric strategy games and lo-fi focus playlists during deep coding sessions.
                 </span>
               </div>
               <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="text-primary font-bold font-[manrope] text-lg sm:w-1/3">Recharging</span>
-                <span className="text-sm md:text-base text-neutral-300 font-[manrope] sm:w-2/3">
+                <span className="text-primary font-bold  text-lg sm:w-1/3">Recharging</span>
+                <span className="text-sm md:text-base text-neutral-300  sm:w-2/3">
                   Long walks, fresh coffee, and testing out the latest AI tools and developer frameworks.
                 </span>
               </div>

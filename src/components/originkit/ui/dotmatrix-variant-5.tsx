@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
     Renderer,
     Camera,
@@ -13,6 +13,7 @@ import {
 
 const INTRINSIC_WIDTH = 600;
 const INTRINSIC_HEIGHT = 400;
+const TARGET_FPS = 24;
 const DEFAULT_GLYPH_PADDING_PX = 2;
 const DEFAULT_CHARACTERS = "●○•·";
 
@@ -383,10 +384,18 @@ function __OriginkitBase_DottedBackground({
             .join("");
         return sanitized.length > 0 ? sanitized : DEFAULT_CHARACTERS;
     })();
-
-    const effectivePlay = true;
+    const glyphConfigKey = JSON.stringify([
+        useGlyphAtlasFlag,
+        effectiveCharacters,
+        fontFamily,
+        fontWeight,
+        fontSizePx,
+    ]);
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const [isInView, setIsInView] = useState(false);
+    const [canAnimate, setCanAnimate] = useState(false);
+    const effectivePlay = isInView && canAnimate;
     const perlinProgramRef = useRef<any>(null);
     const dotProgramRef = useRef<any>(null);
     const rendererRef = useRef<any>(null);
@@ -401,6 +410,35 @@ function __OriginkitBase_DottedBackground({
     const glyphTextureRef = useRef<any>(null);
     const glyphGridRef = useRef<any>(null);
     const dummyGlyphTextureRef = useRef<any>(null);
+    const glyphConfigKeyRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const updateAnimationPreference = () => {
+            setCanAnimate(!motionPreference.matches && !document.hidden);
+        };
+        updateAnimationPreference();
+        motionPreference.addEventListener("change", updateAnimationPreference);
+        document.addEventListener("visibilitychange", updateAnimationPreference);
+
+        let observer: IntersectionObserver | null = null;
+        if (container && typeof IntersectionObserver !== "undefined") {
+            observer = new IntersectionObserver(
+                ([entry]) => setIsInView(entry.isIntersecting),
+                { rootMargin: "100px" }
+            );
+            observer.observe(container);
+        } else {
+            setIsInView(true);
+        }
+
+        return () => {
+            observer?.disconnect();
+            motionPreference.removeEventListener("change", updateAnimationPreference);
+            document.removeEventListener("visibilitychange", updateAnimationPreference);
+        };
+    }, []);
 
     const renderOnce = () => {
         const renderer = rendererRef.current;
@@ -431,11 +469,12 @@ function __OriginkitBase_DottedBackground({
     useEffect(() => {
         let resizeHandler: (() => void) | null = null;
         let resizeObserver: ResizeObserver | null = null;
+        let resizeRafId: number | null = null;
         const container = containerRef.current;
         if (!container) return;
 
         const renderer = new Renderer({
-            dpr: Math.min(window.devicePixelRatio || 1, 2),
+            dpr: Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.5),
             alpha: true,
             premultipliedAlpha: false,
         });
@@ -471,7 +510,8 @@ function __OriginkitBase_DottedBackground({
         const scheduleResize = () => {
             if (resizePending) return;
             resizePending = true;
-            requestAnimationFrame(() => {
+            resizeRafId = requestAnimationFrame(() => {
+                resizeRafId = null;
                 resizePending = false;
                 doResize();
                 if (!isPlayingRef.current) renderOnce();
@@ -542,13 +582,6 @@ function __OriginkitBase_DottedBackground({
         dotMeshRef.current = dotMesh;
 
         if (useGlyphAtlasFlag) {
-            try {
-                const f = deriveFontSettings(fontFamily, fontWeight, fontSizePx);
-                const fontCSS = `${f.weight} ${f.sizePx}px ${f.family}`;
-                if (document.fonts && document.fonts.load) {
-                    document.fonts.load(fontCSS).catch(() => {});
-                }
-            } catch {}
             const f = deriveFontSettings(fontFamily, fontWeight, fontSizePx);
             const atlas = buildGlyphAtlas(
                 gl,
@@ -569,8 +602,9 @@ function __OriginkitBase_DottedBackground({
             dotProgram.uniforms.uCharCount.value = atlas.count;
             dotProgram.uniforms.uUseGlyphAtlas.value = 1;
         }
+        glyphConfigKeyRef.current = glyphConfigKey;
 
-        const frameInterval = 1e3 / 30;
+        const frameInterval = 1e3 / TARGET_FPS;
         const update = (time: number) => {
             if (!isPlayingRef.current) {
                 rafIdRef.current = null;
@@ -609,6 +643,7 @@ function __OriginkitBase_DottedBackground({
 
         return () => {
             if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+            if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
             if (resizeHandler)
                 window.removeEventListener("resize", resizeHandler);
             if (resizeObserver) {
@@ -634,6 +669,9 @@ function __OriginkitBase_DottedBackground({
                 } catch {}
                 dummyGlyphTextureRef.current = null;
             }
+            try {
+                gl.getExtension("WEBGL_lose_context")?.loseContext();
+            } catch {}
             if (gl && gl.canvas && gl.canvas.parentElement === container) {
                 container.removeChild(gl.canvas);
             }
@@ -646,6 +684,7 @@ function __OriginkitBase_DottedBackground({
             renderTargetRef.current = null;
             glRef.current = null;
             rafIdRef.current = null;
+            glyphConfigKeyRef.current = null;
         };
 
     }, []);
@@ -669,6 +708,7 @@ function __OriginkitBase_DottedBackground({
                 mapPaletteBiasUiToShader(paletteBias);
 
             if (useGlyphAtlasFlag && glRef.current) {
+              if (glyphConfigKeyRef.current !== glyphConfigKey) {
                 if (glyphTextureRef.current) {
                     try {
                         const tex = glyphTextureRef.current;
@@ -707,13 +747,25 @@ function __OriginkitBase_DottedBackground({
                             dummyGlyphTextureRef.current;
                     }
                 }
+                glyphConfigKeyRef.current = glyphConfigKey;
+              }
             } else {
+                if (!useGlyphAtlasFlag && glyphTextureRef.current) {
+                    try {
+                        const tex = glyphTextureRef.current;
+                        if (typeof tex.destroy === "function") tex.destroy();
+                        else if (typeof tex.delete === "function") tex.delete();
+                    } catch {}
+                    glyphTextureRef.current = null;
+                    glyphGridRef.current = null;
+                }
                 dot.uniforms.uUseGlyphAtlas.value = 0;
                 dot.uniforms.uCharCount.value = 0;
                 if (dummyGlyphTextureRef.current) {
                     dot.uniforms.uGlyphAtlas.value =
                         dummyGlyphTextureRef.current;
                 }
+                glyphConfigKeyRef.current = glyphConfigKey;
             }
         }
         if (rendererRef.current && glRef.current) {
@@ -745,10 +797,16 @@ function __OriginkitBase_DottedBackground({
         fontFamily,
         fontWeight,
         fontSizePx,
+        glyphConfigKey,
     ]);
 
     useEffect(() => {
         isPlayingRef.current = effectivePlay;
+        if (perlinProgramRef.current) {
+            perlinProgramRef.current.uniforms.uSpeed.value = effectivePlay
+                ? mapSpeedUiToShader(speed)
+                : 0;
+        }
         if (!rendererRef.current) return;
         if (effectivePlay) {
             if (rafIdRef.current == null) {
@@ -779,7 +837,7 @@ function __OriginkitBase_DottedBackground({
                         return;
                     }
                     const last = lastTimeRef.current;
-                    const frameInterval = 1e3 / 30;
+                    const frameInterval = 1e3 / TARGET_FPS;
                     if (time - last < frameInterval) {
                         rafIdRef.current = requestAnimationFrame(update);
                         return;
@@ -806,7 +864,7 @@ function __OriginkitBase_DottedBackground({
             }
             renderOnce();
         }
-    }, [effectivePlay]);
+    }, [effectivePlay, speed]);
 
     return (
         <div

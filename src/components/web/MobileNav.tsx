@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { X, Menu, MessageCircle } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
-import { Button } from "../ui/button";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavLink {
   href: string;
@@ -34,38 +33,19 @@ export default function MobileNav({ links, children }: MobileNavProps) {
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle navigation menu"
             aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
-            <motion.div
-              initial={false}
-              animate={{ rotate: isOpen ? 90 : 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </motion.div>
+            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Dropdown Menu with Height-Slide Animation */}
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            key="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-            className="md:hidden w-full overflow-hidden border-t border-neutral-200/80 dark:border-neutral-800/80 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md"
-          >
+      {isOpen && (
+          <div id="mobile-navigation" key="mobile-menu" className="mobile-menu-panel md:hidden w-full overflow-hidden border-t border-neutral-200/80 bg-white/95 backdrop-blur-md dark:border-neutral-800/80 dark:bg-neutral-900/95">
             <div className="flex flex-col gap-2 p-4">
               {links.map((link, index) => (
-                <motion.div
-                  key={link.id}
-                  initial={{ y: 12, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 8, opacity: 0 }}
-                  transition={{ duration: 0.25, delay: index * 0.05 }}
-                >
+                <div key={link.id} style={{ animationDelay: `${index * 35}ms` }} className="mobile-menu-item">
                   <Link
                     href={link.href}
                     onClick={() => setIsOpen(false)}
@@ -73,24 +53,19 @@ export default function MobileNav({ links, children }: MobileNavProps) {
                   >
                     {link.label}
                   </Link>
-                </motion.div>
+                </div>
               ))}
 
-              <motion.div
-                initial={{ y: 12, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: 8, opacity: 0 }}
-                transition={{ duration: 0.25, delay: links.length * 0.05 }}
-                className="pt-2"
-              >
-                <Button className="w-full cursor-pointer rounded-xl justify-center">
-                  <MessageCircle className="w-4 h-4 mr-2" /> Ask me Anything
-                </Button>
-              </motion.div>
+              <div className="flex items-center justify-between px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                <span>Appearance</span>
+                <ThemeToggle />
+              </div>
+              <a href="mailto:devsharma2057@gmail.com" className="mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
+                <MessageCircle className="w-4 h-4" /> Email me
+              </a>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </div>
   );
 }
